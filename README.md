@@ -2,11 +2,23 @@
 
 This is the official codebase for TeRA, which is accepted for **ACL 2026 main** 🎉. 
 
-In this work, we propose a vector-based random Tensor network for high-Rank Adaptation (TeRA), a novel PEFT method that achieves **high-rank** weight updates while retaining the **parameter efficiency** of vector-based PEFT adapters. This is achieved by parameterizing the tensorized weight update matrix as a Tucker-like tensor network (TN), whereby large randomly initialized factors are frozen and shared across layers, while only small layer-specific scaling vectors, formed by entries in diagonal factor matrices, are trained.
-
 <p align="center">
   <img src="architecture.png" alt="Description" width="800">
 </p>
+
+In this work, we propose a vector-based random Tensor network for high-Rank Adaptation (TeRA), a novel PEFT method that achieves **high-rank** weight updates while retaining the **parameter efficiency** of vector-based PEFT adapters. This is achieved by parameterizing the tensorized weight update matrix as a Tucker-like tensor network (TN), whereby large randomly initialized factors are frozen and shared across layers, while only small layer-specific scaling vectors, formed by entries in diagonal factor matrices, are trained.
+
+$$\Delta \mathcal{W} = \mathcal{G} \times_1 \text{diag}(\mathbf{d}^{(1)}) \times_2 \text{diag}(\mathbf{d}^{(2)}) \times_3 \cdots \times_N \text{diag}(\mathbf{d}^{(N)}) \times_1 \mathbf{A}^{(1)} \times_2 \mathbf{A}^{(2)} \times_3 \cdots \times_N \mathbf{A}^{(N)}.$$
+
+$$\mathbf{W}_{\text{final}} = \mathbf{W}_0 + \text{Unfold} \{\Delta \mathcal{W} \}.$$
+
+In the main equation above, 
+- ❄️ $\mathbf{A}^{(i)}$ are randomly initialized, frozen, and shared across all layers.
+- ❄️ $\mathcal{G}$ is a small, frozen Tucker core tensor shared across all layers.
+- 🔥 $\text{diag}(\mathbf{d}^{(i)})$ are trainable diagonal matrices, with a distinct one assigned to each fine-tuned matrix.
+- $\text{Unfold}(\cdot)$ (matricization) is an operator to reshape a higher order tensor to a matrix.
+
+
 
 ## Quick Start
 
